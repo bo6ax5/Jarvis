@@ -18,6 +18,7 @@ from shutil import disk_usage, rmtree
 from socket import AF_INET, SOCK_DGRAM, gethostname, socket
 from ssl import create_default_context
 from string import ascii_letters, digits
+from struct import unpack_from
 from subprocess import (PIPE, CalledProcessError, Popen, call, check_output,
                         getoutput)
 from threading import Thread
@@ -48,6 +49,8 @@ from joke.jokes import chucknorris, geek, icanhazdad, icndb
 from newsapi import NewsApiClient, newsapi_exception
 from playsound import playsound
 from psutil import Process, boot_time, cpu_count, virtual_memory
+from pvporcupine import KEYWORD_PATHS, LIBRARY_PATH, MODEL_PATH, create
+from pyaudio import PyAudio, paInt16
 from pychromecast.error import ChromecastConnectionError
 from PyDictionary import PyDictionary
 from pyicloud import PyiCloudService
@@ -2802,7 +2805,7 @@ def celebrate() -> str:
 
 
 def time_travel() -> None:
-    """Triggered only from ``activator()`` to give a quick update on the user's daily routine."""
+    """Triggered only from ``initiator()`` to give a quick update on the user's daily routine."""
     part_day = part_of_day()
     meeting = None
     if not os.path.isfile('meetings') and part_day == 'Morning' and datetime.now().strftime('%A') not in \
@@ -2976,8 +2979,8 @@ def offline_communicator_initiate():
 
     if not ngrok_status:
         logger.critical('Initiating ngrok connection for offline communicator.')
-        initiator = f'cd $HOME/JarvisHelper && source venv/bin/activate && export ENV=1 && python3 {target_scripts[0]}'
-        apple_script('Terminal').do_script(initiator)
+        initiate = f'cd $HOME/JarvisHelper && source venv/bin/activate && export ENV=1 && python3 {target_scripts[0]}'
+        apple_script('Terminal').do_script(initiate)
 
     if not uvicorn_status:
         logger.critical('Initiating FastAPI for offline listener.')
@@ -3362,75 +3365,6 @@ def morning() -> None:
         speaker.runAndWait()
 
 
-def sentry_mode() -> None:
-    """Listens until ``STATUS`` is ``True`` and invokes ``activator()`` when heard something.
-
-    Methods:
-        Invokes ``morning()`` at 7 AM.
-
-    """
-    while STATUS:
-        sys.stdout.write("\r")
-        if datetime.now().strftime("%I:%M %p") == '07:00 AM':
-            morning()
-        sys.stdout.write("\rSentry Mode")
-        try:
-            activator(recognizer.recognize_google(recognizer.listen(source=source, phrase_time_limit=5)))
-        except (UnknownValueError, WaitTimeoutError, RequestError):
-            continue
-        except KeyboardInterrupt:
-            exit_process()
-            terminator()
-
-        # todo: Check and remove or revert. The below exception handler might not be needed since,
-        #  RecursionError - Recursion is increased in main module,
-        #  TimeoutError - Timeout errors are mostly raised only by sockets,
-        #  RuntimeError - Runtime error occurs only when there is a conflict with offline communicator which is handled,
-        # except (RecursionError, TimeoutError, RuntimeError):
-        #     unknown_error = sys.exc_info()[0]
-        #     logger.error(f'Unknown exception::{unknown_error.__name__}\n{format_exc()}')  # include traceback
-        #     speaker.say('I faced an unknown exception.')
-        #     restart()
-
-
-def activator(key_original: str) -> None:
-    """When invoked by ``sentry_mode()``, checks for the right keyword to wake up and gets into action.
-
-    Args:
-        key_original: Takes the processed string from ``sentry_mode()`` as input.
-
-    """
-    sys.stdout.write("\r")
-    time_of_day = ['morning', 'night', 'afternoon', 'after noon', 'evening', 'goodnight']
-    wake_up_words = ['look alive', 'wake up', 'wakeup', 'show time', 'showtime', 'time to work', 'spin up']
-    key = key_original.lower()
-    key_split = key.split()
-    if [word for word in key_split if word in time_of_day] and ('jarvis' in key or 'buddy' in key):
-        time_travel.has_been_called = True
-        if event:
-            speaker.say(f'Happy {event}!')
-        if 'night' in key_split or 'goodnight' in key_split:
-            Thread(target=pc_sleep).start()
-        time_travel()
-    elif 'you there' in key and ('jarvis' in key or 'buddy' in key):
-        speaker.say(f'{choice(wake_up1)}')
-        initialize()
-    elif any(word in key for word in wake_up_words) and ('jarvis' in key or 'buddy' in key):
-        speaker.say(f'{choice(wake_up2)}')
-        initialize()
-    elif key == 'jarvis':
-        speaker.say(f'{choice(wake_up3)}')
-        initialize()
-    elif 'jarvis' in key or 'buddy' in key:
-        converted = ' '.join([i for i in key_original.split() if i.lower() not in ['buddy', 'jarvis']])
-        if converted:
-            split(converted.strip())
-        else:
-            speaker.say(f'{choice(wake_up3)}')
-            initialize()
-    speaker.runAndWait()
-
-
 def size_converter(byte_size: int) -> str:
     """Gets the current memory consumed and converts it to human friendly format.
 
@@ -3769,6 +3703,103 @@ def clear_logs() -> None:
      int(datetime.now().timestamp()) - int(os.stat(f'logs/{file}').st_mtime) > 172_800]
 
 
+def initiator(key_original: str) -> None:
+    """When invoked by ``Activator``, checks for the right keyword to wake up and gets into action.
+
+    Args:
+        key_original: Takes the processed string from ``SentryMode`` as input.
+
+    """
+    sys.stdout.write("\r")
+    time_of_day = ['morning', 'night', 'afternoon', 'after noon', 'evening', 'goodnight']
+    wake_up_words = ['look alive', 'wake up', 'wakeup', 'show time', 'showtime', 'time to work', 'spin up']
+    key = key_original.lower()
+    key_split = key.split()
+    if [word for word in key_split if word in time_of_day]:
+        time_travel.has_been_called = True
+        if event:
+            speaker.say(f'Happy {event}!')
+        if 'night' in key_split or 'goodnight' in key_split:
+            Thread(target=pc_sleep).start()
+        time_travel()
+    elif 'you there' in key:
+        speaker.say(f'{choice(wake_up1)}')
+        initialize()
+    elif any(word in key for word in wake_up_words):
+        speaker.say(f'{choice(wake_up2)}')
+        initialize()
+    else:
+        converted = ' '.join([i for i in key_original.split() if i.lower() not in ['buddy', 'jarvis', 'sr_error']])
+        if converted:
+            split(converted.strip())
+        else:
+            speaker.say(f'{choice(wake_up3)}')
+            initialize()
+    speaker.runAndWait()
+
+
+class Activator:
+    """`Porcupine <https://github.com/Picovoice/porcupine>`__ wake word engine.
+
+    >>> Activator
+
+    See Also:
+        - Creates an input audio stream from a microphone, monitors it, and detects the specified wake word.
+        - Once detected, Jarvis triggers the ``listener()`` function with a ``phrase_time_limit`` of 3 seconds.
+        - After processing the phrase, the converted text is sent as response to ``initiator()``.
+
+    """
+
+    @staticmethod
+    def run() -> None:
+        """Initiates Porcupine object for hot word detection.
+
+        See Also:
+            - Instantiates an instance of Porcupine object and monitors audio stream for occurrences of keywords.
+            - A higher sensitivity results in fewer misses at the cost of increasing the false alarm rate.
+
+        References:
+            - Porcupine `demo <https://git.io/JRBHb>`__ mic.
+            - `Audio Overflow <https://people.csail.mit.edu/hubert/pyaudio/docs/#pyaudio.Stream.read>`__ handling.
+
+        """
+        keyword_paths = [KEYWORD_PATHS[x] for x in ['jarvis']]
+        porcupine = create(
+            library_path=LIBRARY_PATH,
+            model_path=MODEL_PATH,
+            keyword_paths=keyword_paths,
+            sensitivities=[0.7]
+        )
+
+        py_audio = PyAudio()
+
+        audio_stream = py_audio.open(
+            rate=porcupine.sample_rate,
+            channels=1,
+            format=paInt16,
+            input=True,
+            frames_per_buffer=porcupine.frame_length,
+            input_device_index=0)
+
+        try:
+            while STATUS:
+                sys.stdout.write('\rSentry Mode')
+                pcm = audio_stream.read(porcupine.frame_length, exception_on_overflow=False)
+                pcm = unpack_from("h" * porcupine.frame_length, pcm)
+                if porcupine.process(pcm) >= 0:
+                    initiator(listener(phrase_limit=4, sound=False))
+                    speaker.runAndWait()
+        except KeyboardInterrupt:
+            sys.stdout.write('\rReleasing resources acquired by Porcupine. '
+                             'Closing Audio Stream. '
+                             'Releasing PortAudio resources.')
+            porcupine.delete()
+            audio_stream.close()
+            py_audio.terminate()
+            exit_process()
+            terminator()
+
+
 if __name__ == '__main__':
     if system() != 'Darwin':
         exit('Unsupported Operating System.\nWindows support was recently deprecated. '
@@ -3899,4 +3930,4 @@ if __name__ == '__main__':
 
     with Microphone() as source:
         recognizer.adjust_for_ambient_noise(source)
-        sentry_mode()
+        Activator.run()

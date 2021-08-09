@@ -53,6 +53,7 @@ python3 -m pip install pynetgear==0.7.0
 python3 -m pip install fastapi==0.68.0
 python3 -m pip install uvicorn==0.14.0
 python3 -m pip install python_dotenv==0.19.0
+python3 -m pip install pvporcupine==1.9.5
 python3 -m pip install --upgrade --no-cache gmail-connector
 python3 -m pip install --upgrade --no-cache sphinx
 python3 -m pip install --upgrade --no-cache pre-commit
