@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0710">
+<title>Flip &amp; Spill</title>
+<style>
+:root{
+  --bg:#0d0710; --bg2:#1a0b1c; --pink:#ff2d87; --red:#ff3b3b;
+  --text:#fff3f8; --muted:#d3a6bf;
+  --gold1:#fff6c2; --gold2:#ffd34d; --gold3:#e0a516; --gold4:#8f5f03;
+  --coin:min(52vw,210px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  font-weight:800;color:var(--text);
+  background:radial-gradient(120% 70% at 50% 0%,#3a0d2e 0%,var(--bg2) 45%,var(--bg) 100%) fixed;
+  background-color:var(--bg);
+  overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{
+  position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
+  max-width:520px;margin:0 auto;
+}
+.screen.active{display:flex}
+
+/* ---------- Start ---------- */
+#start{justify-content:space-between;text-align:center}
+.age{align-self:center;font-size:14px;letter-spacing:2px;padding:6px 14px;border-radius:999px;
+  border:2px solid var(--red);color:#ff8a8a;box-shadow:0 0 14px rgba(255,59,59,.35)}
+.title{font-size:clamp(52px,17vw,84px);line-height:.95;letter-spacing:-1px;margin-top:8px;
+  color:#fff;text-shadow:0 0 6px #fff,0 0 18px var(--pink),0 0 40px var(--pink),0 0 70px var(--red)}
+.title .amp{color:var(--pink);text-shadow:0 0 12px var(--pink),0 0 34px var(--red)}
+.tag{color:var(--muted);font-size:18px;margin-top:10px}
+.start-coin{--coin:min(34vw,140px);margin:6px auto 0}
+.label{font-size:15px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.spice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.spice button{min-height:84px;border-radius:20px;border:2px solid rgba(255,45,135,.35);
+  background:rgba(255,45,135,.06);font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:transform .1s,background .2s,box-shadow .2s,border-color .2s}
+.spice button small{font-size:18px}
+.spice button[aria-pressed="true"]{border-color:var(--pink);background:rgba(255,45,135,.22);
+  box-shadow:0 0 22px rgba(255,45,135,.55),inset 0 0 14px rgba(255,45,135,.35)}
+.spice button:active{transform:scale(.96)}
+.bottom{width:100%}
+
+/* ---------- Buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;border:0;border-radius:24px;
+  font-size:26px;letter-spacing:.5px;color:#fff;
+  background:linear-gradient(180deg,#ff5aa3 0%,#ff1f7a 55%,#e0005f 100%);
+  box-shadow:0 8px 0 #85003b,0 0 30px rgba(255,45,135,.45);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(6px);box-shadow:0 2px 0 #85003b,0 0 20px rgba(255,45,135,.4)}
+.btn.red{background:linear-gradient(180deg,#ff6a5a 0%,#ff3b3b 55%,#d61f2c 100%);box-shadow:0 8px 0 #7d0f17,0 0 30px rgba(255,59,59,.45)}
+.btn.red:active{box-shadow:0 2px 0 #7d0f17}
+.btn.play{min-height:88px;font-size:34px;margin-top:18px}
+.call{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.call .btn{min-height:120px;flex-direction:column;font-size:24px;gap:2px}
+.call .btn b{font-size:44px;line-height:1}
+.hint{text-align:center;color:var(--muted);font-size:15px;margin-top:14px}
+
+/* ---------- Game ---------- */
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{padding:8px 14px;border-radius:999px;font-size:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,45,135,.35)}
+.pill b{color:var(--pink)}
+.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:0}
+.status{font-size:clamp(34px,10vw,46px);text-align:center;line-height:1.05;text-shadow:0 0 18px rgba(255,45,135,.7)}
+.sub{color:var(--muted);font-size:18px;text-align:center;margin-top:-6px}
+.card{width:100%;padding:20px 18px;border-radius:24px;text-align:center;font-size:clamp(21px,6vw,25px);line-height:1.3;
+  background:linear-gradient(180deg,rgba(255,45,135,.14),rgba(255,59,59,.06));border:2px solid rgba(255,45,135,.6);
+  box-shadow:0 0 26px rgba(255,45,135,.25),inset 0 0 20px rgba(255,45,135,.12);animation:pop .35s ease-out}
+.card .q-label{display:block;font-size:13px;letter-spacing:3px;color:var(--muted);margin-bottom:8px}
+.verdict{width:100%;padding:16px;border-radius:22px;text-align:center;animation:pop .35s ease-out}
+.verdict .v-big{font-size:clamp(26px,8vw,32px);display:block}
+.verdict .v-small{font-size:17px;display:block;margin-top:4px;opacity:.9}
+.verdict.secret{border:2px solid var(--gold2);color:#fff1b8;box-shadow:0 0 24px rgba(255,211,77,.35);background:rgba(255,211,77,.08)}
+.verdict.spill{background:linear-gradient(180deg,#ff4a5a,#d61f4f);box-shadow:0 0 30px rgba(255,59,59,.55)}
+.controls{width:100%;min-height:76px}
+.hidden{display:none!important}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ---------- Coin ---------- */
+.coin-area{position:relative;width:var(--coin);height:var(--coin);transition:width .35s,height .35s;flex-shrink:0}
+.stage.compact .coin-area{--coin:min(30vw,120px)}
+.persp{width:100%;height:100%;perspective:900px}
+.toss{width:100%;height:100%}
+.coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform 1.5s cubic-bezier(.15,.6,.2,1)}
+.face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:radial-gradient(circle at 32% 28%,var(--gold1) 0%,var(--gold2) 30%,var(--gold3) 64%,var(--gold4) 100%);
+  box-shadow:inset 0 0 0 calc(var(--coin)*.03) #c88a0c,inset 0 0 0 calc(var(--coin)*.05) #ffe48a,
+    inset 0 0 calc(var(--coin)*.12) rgba(110,60,0,.75),0 0 34px rgba(255,200,60,.35)}
+.face::before{content:"";position:absolute;inset:15%;border-radius:50%;border:calc(var(--coin)*.015) dashed rgba(130,80,0,.55)}
+.face::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,255,255,.65) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,0) 66%,rgba(255,255,255,.18) 100%)}
+.face span{font-size:calc(var(--coin)*.5);line-height:1;color:#a26800;
+  text-shadow:0 calc(var(--coin)*.012) 0 #fff4b8,0 calc(var(--coin)*-.012) 0 #6e4300}
+.face.tails{transform:rotateX(180deg)}
+.coin-shadow{position:absolute;left:15%;right:15%;bottom:-12%;height:10%;border-radius:50%;
+  background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+.coin-area.tossing .toss{animation:toss 1.5s cubic-bezier(.3,0,.35,1)}
+.coin-area.tossing .coin-shadow{animation:shade 1.5s cubic-bezier(.3,0,.35,1)}
+@keyframes toss{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-38%) scale(1.18)}85%{transform:translateY(0) scale(1)}92%{transform:translateY(-4%)}100%{transform:translateY(0)}}
+@keyframes shade{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(.55);opacity:.4}85%{transform:scale(1);opacity:1}}
+
+/* ---------- Confetti ---------- */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.conf{position:absolute;left:50%;top:38%;width:9px;height:14px;border-radius:3px;
+  animation:conf 1.3s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes conf{
+  0%{transform:translate(-50%,-50%) rotate(0);opacity:1}
+  100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}
+}
+@media (max-height:640px){
+  :root{--coin:min(40vw,160px)}
+  .btn.play{min-height:76px}
+  .spice button{min-height:70px}
+}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<section id="start" class="screen active">
+  <div>
+    <div class="age">18+ ADULTS ONLY</div>
+    <h1 class="title">Flip <span class="amp">&amp;</span><br>Spill</h1>
+    <p class="tag">Call the coin. Lose the call, spill the tea.</p>
+  </div>
+  <div class="coin-area start-coin">
+    <div class="persp"><div class="toss"><div class="coin">
+      <div class="face heads"><span>H</span></div>
+      <div class="face tails"><span>T</span></div>
+    </div></div></div>
+  </div>
+  <div class="bottom">
+    <div class="label">Spice level</div>
+    <div class="spice" id="spicePicker">
+      <button data-level="mild" aria-pressed="true">Mild<small>🌶️</small></button>
+      <button data-level="hot" aria-pressed="false">Hot<small>🌶️🌶️</small></button>
+      <button data-level="extra" aria-pressed="false">Extra Hot<small>🌶️🌶️🌶️</small></button>
+    </div>
+    <button class="btn play" id="playBtn">Play</button>
+  </div>
+</section>
+
+<!-- GAME SCREEN -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <div class="pill">Answered: <b id="counter">0</b></div>
+    <div class="pill" id="levelPill">Mild 🌶️</div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="coin-area" id="coinArea">
+      <div class="persp"><div class="toss"><div class="coin" id="coin">
+        <div class="face heads"><span>H</span></div>
+        <div class="face tails"><span>T</span></div>
+      </div></div></div>
+      <div class="coin-shadow"></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="sub" id="sub"></div>
+    <div class="card hidden" id="card"><span class="q-label">ANSWER THIS</span><span id="question"></span></div>
+    <div class="verdict hidden" id="verdict"><span class="v-big" id="vBig"></span><span class="v-small" id="vSmall"></span></div>
+  </div>
+  <div class="controls" id="controls"></div>
+</section>
+
+<div id="confetti"></div>
+
+<script>
+/* =========================================================
+   QUESTIONS: edit, add or remove lines in each array below.
+   ========================================================= */
+const QUESTIONS = {
+  mild: [
+    "What's the most embarrassing thing you've ever done to get someone's attention?",
+    "What's the cheesiest pickup line you've ever used, and did it work?",
+    "Who was your first celebrity crush, and are you still into them?",
+    "What's the most awkward thing that's happened to you on a first date?",
+    "Have you ever waved back at someone who wasn't waving at you? What did you do next?",
+    "What song do you secretly know every word to but would never admit in public?",
+    "What's the most embarrassing nickname you've ever had?",
+    "Have you ever rehearsed a flirty conversation in the mirror?",
+    "What's the weirdest thing you find attractive in a person?",
+    "What's the worst outfit you've ever worn on purpose?",
+    "Have you ever gone so deep on someone's profile that you accidentally liked an old post?",
+    "What's your go-to move when you want someone to notice you?",
+    "What's the most embarrassing text you've ever sent to the wrong person?",
+    "Who in your life would you least want to see your search history?",
+    "What's a compliment you got years ago that you still think about?",
+    "Have you ever pretended to like something just to impress a crush?",
+    "What's the most childish thing you still do?",
+    "What's the longest you've ever gone without showering?",
+    "What's your most embarrassing moment from school?",
+    "Have you ever tripped or fallen in front of someone you were trying to impress?",
+    "What's the silliest reason you've ever turned someone down?",
+    "What's the guilty-pleasure show you'd be embarrassed to admit you binge?",
+    "What's one thing you do home alone that you'd never do in front of anyone?",
+    "What's the most awkward thing you've ever said to someone you found attractive?",
+    "Have you ever been caught singing or dancing alone? What happened?",
+    "Which emoji do you overuse when you're flirting?",
+    "What's the cringiest thing you ever posted online as a teenager?",
+    "Have you ever had a crush on a friend's sibling?",
+    "What's the best flirty compliment you've ever given someone?",
+    "What's a habit you have that you hope a date never notices?",
+    "Have you ever fake-laughed at a joke just because you liked the person telling it?",
+    "What's the worst haircut you've ever had?",
+    "What's the dumbest thing you've ever done to look cool?",
+    "Have you ever developed a crush on a total stranger in public? What happened?",
+    "What's your most embarrassing autocorrect fail?",
+    "What's the most embarrassing photo in your camera roll right now?",
+    "What's the weirdest place you've ever fallen asleep?",
+    "What's the most dramatic thing you've ever done because of a crush?",
+    "Have you ever written a love letter or poem? What did it say?",
+    "What's the most embarrassing thing a parent has ever caught you doing?"
+  ],
+  hot: [
+    "Who was your biggest crush that never found out?",
+    "What's the real reason your last relationship ended?",
+    "Have you ever dated two people at the same time?",
+    "What's the worst date you've ever been on?",
+    "Have you ever texted an ex at 2am? What did you say?",
+    "Have you ever had a crush on someone who was already taken?",
+    "What's the biggest lie you've ever told on a date?",
+    "What's your biggest red flag in dating?",
+    "Have you ever ghosted someone? Why?",
+    "Have you ever been ghosted by someone you really liked?",
+    "What's something an ex did that you still secretly miss?",
+    "What's the most jealous you've ever been?",
+    "Have you ever gone back to an ex? Was it worth it?",
+    "What's the boldest move you've ever made on a crush?",
+    "Have you ever had a crush on a coworker or a boss?",
+    "What's the fastest you've ever fallen for someone?",
+    "What's the best opening message you've ever received on a dating app?",
+    "What's the most romantic thing you've ever done for someone?",
+    "Have you ever kissed someone and instantly regretted it?",
+    "What's the longest you've waited to text someone back on purpose?",
+    "Have you ever snooped through a partner's phone?",
+    "What's a dealbreaker you ignored because the person was too hot?",
+    "What's the craziest thing you've done after a breakup?",
+    "Have you ever said 'I love you' and not meant it?",
+    "Who's the one that got away?",
+    "Have you ever had feelings for your best friend?",
+    "What's the most embarrassing way a date has ever ended for you?",
+    "Have you ever gone on a date just for the free meal?",
+    "What's your most unpopular opinion about dating?",
+    "Have you ever broken up with someone over text?",
+    "What's the pettiest reason you've ever stopped seeing someone?",
+    "Have you ever still had feelings for an ex while dating someone new?",
+    "What's the most money you've ever spent trying to impress a date?",
+    "Have you ever had a secret relationship that nobody knew about?",
+    "What's something you never told an ex but wish you had?",
+    "Have you ever been caught checking an ex's social media?",
+    "What's the biggest age gap you've ever dated, or been tempted to?",
+    "Have you ever flirted with someone just to make someone else jealous?",
+    "Who's the most unexpected person you've ever had a crush on?",
+    "What's a confession about your love life you've been holding in?"
+  ],
+  extra: [
+    "What's the most adventurous place you've ever kissed someone?",
+    "What's a turn-on of yours that most people would never guess?",
+    "What's your biggest turn-off when things start heating up?",
+    "Have you ever had a steamy dream about someone you really shouldn't have?",
+    "What's the most spontaneous romantic moment you've ever had?",
+    "What's a fantasy you've never told anyone? (PG-13 version, please.)",
+    "Have you ever had a one-night stand you still think about?",
+    "What's the boldest text you've ever sent someone?",
+    "What's the sexiest thing someone can wear, in your opinion?",
+    "Describe your idea of the perfect seductive evening.",
+    "Have you ever sent a risky photo? Do you regret it?",
+    "What's the most daring thing you've ever done to set the mood?",
+    "What's your most memorable kiss ever, and why?",
+    "Have you ever been walked in on at a very bad moment?",
+    "What feature on a person do you find completely irresistible?",
+    "What's the longest you've gone without any romance, and how did you survive?",
+    "What's the cheekiest thing you've ever whispered to someone?",
+    "Have you ever made the first move when things got steamy? How?",
+    "What song instantly puts you in the mood?",
+    "What's guaranteed to make you blush every time?",
+    "Have you ever been caught making out in public?",
+    "What voice or accent do you find the most attractive?",
+    "What's the most flirtatious thing you've ever done with a stranger?",
+    "Have you ever had a friends-with-benefits situation? How did it end?",
+    "What's the hottest compliment you've ever received?",
+    "What's something you've always wanted to try with a partner? (Keep it PG-13.)",
+    "Have you ever had a summer fling? Tell us about it.",
+    "What's the riskiest thing you've ever done for a little romance?",
+    "What role-play character would you secretly love to be?",
+    "Would you rather be the seducer or the seduced? Why?",
+    "What could someone do tonight that would totally win you over?",
+    "What's one thing a partner did that made you weak at the knees?",
+    "Have you ever lost track of time making out? How long was it?",
+    "What's your secret talent when it comes to romance?",
+    "Lights on or lights off, and why?",
+    "What's the most seductive thing a person could say to you?",
+    "Have you ever had a crush on someone in this room? Be honest.",
+    "What's the boldest thing on your romantic bucket list?",
+    "What steamy movie scene made you blush the hardest?",
+    "Have you ever written a spicy message and deleted it before sending?"
+  ]
+};
+
+const LEVELS = {
+  mild:  { label: "Mild",      chili: "🌶️" },
+  hot:   { label: "Hot",       chili: "🌶️🌶️" },
+  extra: { label: "Extra Hot", chili: "🌶️🌶️🌶️" }
+};
+
+/* ---------- State ---------- */
+let level = "mild";
+let answered = 0;
+let rot = 0;
+let busy = false;
+const bags = { mild: [], hot: [], extra: [] };
+const lastAsked = {};
+
+/* ---------- Elements ---------- */
+const $ = id => document.getElementById(id);
+const coin = $("coin"), coinArea = $("coinArea"), stage = $("stage");
+const statusEl = $("status"), subEl = $("sub"), card = $("card"), questionEl = $("question");
+const verdict = $("verdict"), vBig = $("vBig"), vSmall = $("vSmall"), controls = $("controls");
+
+/* ---------- Questions: no repeats until the whole level is used ---------- */
+function nextQuestion() {
+  const list = QUESTIONS[level];
+  if (!bags[level].length) {
+    const idx = list.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    // avoid asking the same question twice in a row across a reshuffle
+    if (idx.length > 1 && idx[idx.length - 1] === lastAsked[level]) {
+      [idx[0], idx[idx.length - 1]] = [idx[idx.length - 1], idx[0]];
+    }
+    bags[level] = idx;
+  }
+  const i = bags[level].pop();
+  lastAsked[level] = i;
+  return list[i];
+}
+
+/* ---------- Coin flip ---------- */
+function flip(done) {
+  busy = true;
+  const result = Math.random() < 0.5 ? "H" : "T";
+  rot = rot - (rot % 360) + 1800 + (result === "H" ? 0 : 180);
+  coin.style.transform = "rotateX(" + rot + "deg)";
+  coinArea.classList.remove("tossing");
+  void coinArea.offsetWidth;
+  coinArea.classList.add("tossing");
+  setTimeout(() => {
+    busy = false;
+    if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
+    done(result);
+  }, 1500);
+}
+
+/* ---------- Confetti ---------- */
+function confetti() {
+  const host = $("confetti");
+  const colors = ["#ff2d87", "#ff3b3b", "#ffd34d", "#ffffff", "#ff8fc7"];
+  for (let i = 0; i < 45; i++) {
+    const p = document.createElement("i");
+    p.className = "conf";
+    const a = Math.random() * Math.PI * 2;
+    const d = 90 + Math.random() * 170;
+    p.style.setProperty("--x", Math.cos(a) * d + "px");
+    p.style.setProperty("--y", Math.sin(a) * d + 120 + "px");
+    p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = Math.random() * 90 + "ms";
+    host.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+}
+
+/* ---------- UI helpers ---------- */
+function button(text, cls, onTap) {
+  const b = document.createElement("button");
+  b.className = "btn " + (cls || "");
+  b.innerHTML = text;
+  b.addEventListener("click", () => { if (!busy) onTap(); });
+  return b;
+}
+function setControls(...nodes) {
+  controls.replaceChildren(...nodes);
+}
+function setText(status, sub) {
+  statusEl.textContent = status || "";
+  subEl.textContent = sub || "";
+  statusEl.classList.toggle("hidden", !status);
+  subEl.classList.toggle("hidden", !sub);
+}
+
+/* ---------- Game steps ---------- */
+function showCall() {
+  stage.classList.remove("compact");
+  card.classList.add("hidden");
+  verdict.classList.add("hidden");
+  setText("Call it!", "Heads or tails? Guess wrong and you answer.");
+  const wrap = document.createElement("div");
+  wrap.className = "call";
+  wrap.append(
+    button("<b>H</b>HEADS", "", () => makeCall("H")),
+    button("<b>T</b>TAILS", "red", () => makeCall("T"))
+  );
+  setControls(wrap);
+}
+
+function makeCall(guess) {
+  setText("Flipping…", "You called " + (guess === "H" ? "HEADS" : "TAILS"));
+  setControls();
+  flip(result => {
+    if (result === guess) showSafe(result);
+    else showQuestion(result);
+  });
+}
+
+function showSafe(result) {
+  setText("Safe! 😮‍💨", "It landed on " + (result === "H" ? "HEADS" : "TAILS") + ". You're off the hook.");
+  confetti();
+  setControls(button("Next player", "", showCall));
+}
+
+function showQuestion(result) {
+  stage.classList.add("compact");
+  setText("", "It landed on " + (result === "H" ? "HEADS" : "TAILS") + ". Wrong call!");
+  questionEl.textContent = nextQuestion();
+  card.classList.remove("hidden");
+  const hint = document.createElement("p");
+  hint.className = "hint";
+  hint.textContent = "Heads = 🔒 keep it secret · Tails = 📢 spill it";
+  setControls(button("Flip for the secret", "", secretFlip), hint);
+}
+
+function secretFlip() {
+  setText("", "Flipping for the secret…");
+  setControls();
+  flip(result => {
+    subEl.classList.add("hidden");
+    if (result === "H") {
+      verdict.className = "verdict secret";
+      vBig.textContent = "🔒 Keep it secret";
+      vSmall.textContent = "Whisper your answer to one person of your choice.";
+    } else {
+      verdict.className = "verdict spill";
+      vBig.textContent = "📢 Spill it";
+      vSmall.textContent = "Answer out loud to everyone.";
+    }
+    setControls(button("Next player", "", () => {
+      answered++;
+      $("counter").textContent = answered;
+      showCall();
+    }));
+  });
+}
+
+/* ---------- Start screen ---------- */
+document.querySelectorAll("#spicePicker button").forEach(b => {
+  b.addEventListener("click", () => {
+    level = b.dataset.level;
+    document.querySelectorAll("#spicePicker button").forEach(x =>
+      x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  });
+});
+
+$("playBtn").addEventListener("click", () => {
+  $("levelPill").textContent = LEVELS[level].label + " " + LEVELS[level].chili;
+  $("start").classList.remove("active");
+  $("game").classList.add("active");
+  showCall();
+});
+</script>
+</body>
+</html>
