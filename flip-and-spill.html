@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0710">
 <title>Flip &amp; Spill</title>
-<meta name="claude:search" content="Flip &amp; Spill е парти игра на ези или тура за възрастни, на български, за телефон. Играчът познава ези или тура на въртяща се златна монета; сбърка ли, отговаря на пикантен въпрос за хората, които компанията познава, а второ хвърляне решава дали да прошепне отговора, или да го каже на всички. Тъмен неоново розов стил с нива Леко, Люто и Много люто, като истина или предизвикателство.">
+<meta name="claude:search" content="Flip &amp; Spill е парти игра на ези или тура за възрастни, на български, за телефон. Играчът познава ези или тура на въртяща се златна монета; сбърка ли, отговаря на пикантен въпрос за хората, които компанията познава, а второ хвърляне решава дали да прошепне отговора, или да го каже на всички. Тъмен неоново розов стил с нива Леко, Люто и Много люто, като истина или предизвикателство. Има история на изиграните рундове.">
 
 <style>
 :root{
@@ -66,9 +66,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{text-align:center;color:var(--muted);font-size:15px;margin-top:14px}
 
 /* ---------- Game ---------- */
-.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pill{padding:8px 12px;border-radius:999px;font-size:15px;white-space:nowrap;background:rgba(255,255,255,.06);border:2px solid rgba(255,45,135,.35)}
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pill{padding:8px 11px;border-radius:999px;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.06);border:2px solid rgba(255,45,135,.35)}
 .pill b{color:var(--pink)}
+.histBtn{border-color:var(--pink);background:rgba(255,45,135,.18);min-height:44px}
+.histBtn:active{transform:scale(.96)}
+#history{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 16px) max(20px,calc(50% - 240px)) calc(env(safe-area-inset-bottom) + 20px)}
+#history.open{display:flex}
+#history h2{font-size:34px;text-shadow:0 0 18px rgba(255,45,135,.7)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{text-align:center;padding:10px 4px;border-radius:16px;background:rgba(255,255,255,.05);border:2px solid rgba(255,45,135,.3);font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:26px;color:var(--text)}
+.hlist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.hrow{padding:12px 14px;border-radius:18px;background:rgba(255,45,135,.08);border:2px solid rgba(255,45,135,.35)}
+.hrow.safe{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
+.hrow.spill{border-color:var(--red);background:rgba(255,59,59,.12)}
+.hrow.secret{border-color:var(--gold2);background:rgba(255,211,77,.07)}
+.hhead{font-size:15px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.hhead span:last-child{white-space:nowrap;font-size:12px}
+.hq{font-size:18px;line-height:1.3;margin-top:4px}
+.hempty{color:var(--muted);text-align:center;margin-top:40px;font-size:18px}
 .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:0}
 .status{font-size:clamp(34px,10vw,46px);text-align:center;line-height:1.05;text-shadow:0 0 18px rgba(255,45,135,.7)}
 .sub{color:var(--muted);font-size:18px;text-align:center;margin-top:-6px}
@@ -154,8 +172,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <!-- GAME SCREEN -->
 <section id="game" class="screen">
   <div class="topbar">
-    <div class="pill">Отговорени: <b id="counter">0</b></div>
-    <div class="pill" id="levelPill">Леко 🌶️</div>
+    <div class="pill">Отговори: <b id="counter">0</b></div>
+    <button class="pill histBtn" id="histBtn">📜 История</button>
+    <div class="pill" id="levelPill">🌶️</div>
   </div>
   <div class="stage" id="stage">
     <div class="coin-area" id="coinArea">
@@ -171,6 +190,18 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="verdict hidden" id="verdict"><span class="v-big" id="vBig"></span><span class="v-small" id="vSmall"></span></div>
   </div>
   <div class="controls" id="controls"></div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" aria-label="История">
+  <h2>История</h2>
+  <div class="stats">
+    <div><b id="stSafe">0</b>😮‍💨 Отървали се</div>
+    <div><b id="stSecret">0</b>🔒 Тайни</div>
+    <div><b id="stSpill">0</b>📢 На глас</div>
+  </div>
+  <div class="hlist" id="hlist"></div>
+  <button class="btn" id="histClose">Затвори</button>
 </section>
 
 <div id="confetti"></div>
@@ -316,6 +347,8 @@ const LEVELS = {
 
 /* ---------- State ---------- */
 const SAFE_CHANCE = 0.3; // chance the call is right
+const history = []; // every finished round, oldest first
+let round = 0;
 const side = r => (r === "H" ? "ЕЗИ" : "ТУРА");
 let level = "mild";
 let answered = 0;
@@ -432,6 +465,7 @@ function makeCall(guess) {
 
 function showSafe(result) {
   setText("Отърва се! 😮‍💨", "Падна се " + side(result) + ". Този път се размина.");
+  history.push({ n: ++round, type: "safe", chili: LEVELS[level].chili });
   confetti();
   setControls(button("Следващ играч", "", showCall));
 }
@@ -452,6 +486,7 @@ function secretFlip() {
   setControls();
   flip(result => {
     subEl.classList.add("hidden");
+    history.push({ n: ++round, type: result === "H" ? "secret" : "spill", q: questionEl.textContent, chili: LEVELS[level].chili });
     if (result === "H") {
       verdict.className = "verdict secret";
       vBig.textContent = "🔒 Остава тайна";
@@ -469,6 +504,45 @@ function secretFlip() {
   });
 }
 
+/* ---------- History ---------- */
+const H_LABEL = { safe: "😮‍💨 Отърва се", secret: "🔒 Остана тайна", spill: "📢 Каза на глас" };
+function openHistory() {
+  const count = t => history.filter(h => h.type === t).length;
+  $("stSafe").textContent = count("safe");
+  $("stSecret").textContent = count("secret");
+  $("stSpill").textContent = count("spill");
+  const list = $("hlist");
+  list.replaceChildren();
+  if (!history.length) {
+    const e = document.createElement("p");
+    e.className = "hempty";
+    e.textContent = "Още няма изиграни рундове.";
+    list.append(e);
+  }
+  history.slice().reverse().forEach(h => {
+    const row = document.createElement("div");
+    row.className = "hrow " + h.type;
+    const head = document.createElement("div");
+    head.className = "hhead";
+    const left = document.createElement("span");
+    left.textContent = "Рунд " + h.n + " · " + H_LABEL[h.type];
+    const right = document.createElement("span");
+    right.textContent = h.chili;
+    head.append(left, right);
+    row.append(head);
+    if (h.q) {
+      const q = document.createElement("div");
+      q.className = "hq";
+      q.textContent = h.q;
+      row.append(q);
+    }
+    list.append(row);
+  });
+  $("history").classList.add("open");
+}
+$("histBtn").addEventListener("click", openHistory);
+$("histClose").addEventListener("click", () => $("history").classList.remove("open"));
+
 /* ---------- Start screen ---------- */
 document.querySelectorAll("#spicePicker button").forEach(b => {
   b.addEventListener("click", () => {
@@ -479,7 +553,7 @@ document.querySelectorAll("#spicePicker button").forEach(b => {
 });
 
 $("playBtn").addEventListener("click", () => {
-  $("levelPill").textContent = LEVELS[level].label + " " + LEVELS[level].chili;
+  $("levelPill").textContent = LEVELS[level].chili;
   $("start").classList.remove("active");
   $("game").classList.add("active");
   showCall();
