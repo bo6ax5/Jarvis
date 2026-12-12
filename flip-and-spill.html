@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0710">
 <title>Flip &amp; Spill</title>
-<meta name="claude:search" content="Flip &amp; Spill is an adults-only coin-flip party game for phones. A player calls heads or tails on a spinning gold coin; a wrong call means answering a spicy question about people the group knows, and a second flip decides whether to whisper the answer or say it out loud. Dark neon pink look with Mild, Hot and Extra Hot spice levels, like truth or dare.">
+<meta name="claude:search" content="Flip &amp; Spill е парти игра на ези или тура за възрастни, на български, за телефон. Играчът познава ези или тура на въртяща се златна монета; сбърка ли, отговаря на пикантен въпрос за хората, които компанията познава, а второ хвърляне решава дали да прошепне отговора, или да го каже на всички. Тъмен неоново розов стил с нива Леко, Люто и Много люто, като истина или предизвикателство.">
 
 <style>
 :root{
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- Game ---------- */
 .topbar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pill{padding:8px 14px;border-radius:999px;font-size:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,45,135,.35)}
+.pill{padding:8px 12px;border-radius:999px;font-size:15px;white-space:nowrap;background:rgba(255,255,255,.06);border:2px solid rgba(255,45,135,.35)}
 .pill b{color:var(--pink)}
 .stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:0}
 .status{font-size:clamp(34px,10vw,46px);text-align:center;line-height:1.05;text-shadow:0 0 18px rgba(255,45,135,.7)}
@@ -130,44 +130,44 @@ button{font:inherit;color:inherit;cursor:pointer}
 <!-- START SCREEN -->
 <section id="start" class="screen active">
   <div>
-    <div class="age">18+ ADULTS ONLY</div>
+    <div class="age">САМО ЗА 18+</div>
     <h1 class="title">Flip <span class="amp">&amp;</span><br>Spill</h1>
-    <p class="tag">Call the coin. Lose the call, spill the tea.</p>
+    <p class="tag">Познай монетата. Сбъркаш ли, изплюваш камъчето.</p>
   </div>
   <div class="coin-area start-coin">
     <div class="persp"><div class="toss"><div class="coin">
-      <div class="face heads"><span>H</span></div>
+      <div class="face heads"><span>Е</span></div>
       <div class="face tails"><span>T</span></div>
     </div></div></div>
   </div>
   <div class="bottom">
-    <div class="label">Spice level</div>
+    <div class="label">Колко люто</div>
     <div class="spice" id="spicePicker">
-      <button data-level="mild" aria-pressed="true">Mild<small>🌶️</small></button>
-      <button data-level="hot" aria-pressed="false">Hot<small>🌶️🌶️</small></button>
-      <button data-level="extra" aria-pressed="false">Extra Hot<small>🌶️🌶️🌶️</small></button>
+      <button data-level="mild" aria-pressed="true">Леко<small>🌶️</small></button>
+      <button data-level="hot" aria-pressed="false">Люто<small>🌶️🌶️</small></button>
+      <button data-level="extra" aria-pressed="false">Много люто<small>🌶️🌶️🌶️</small></button>
     </div>
-    <button class="btn play" id="playBtn">Play</button>
+    <button class="btn play" id="playBtn">Играй</button>
   </div>
 </section>
 
 <!-- GAME SCREEN -->
 <section id="game" class="screen">
   <div class="topbar">
-    <div class="pill">Answered: <b id="counter">0</b></div>
-    <div class="pill" id="levelPill">Mild 🌶️</div>
+    <div class="pill">Отговорени: <b id="counter">0</b></div>
+    <div class="pill" id="levelPill">Леко 🌶️</div>
   </div>
   <div class="stage" id="stage">
     <div class="coin-area" id="coinArea">
       <div class="persp"><div class="toss"><div class="coin" id="coin">
-        <div class="face heads"><span>H</span></div>
+        <div class="face heads"><span>Е</span></div>
         <div class="face tails"><span>T</span></div>
       </div></div></div>
       <div class="coin-shadow"></div>
     </div>
     <div class="status" id="status"></div>
     <div class="sub" id="sub"></div>
-    <div class="card hidden" id="card"><span class="q-label">ANSWER THIS</span><span id="question"></span></div>
+    <div class="card hidden" id="card"><span class="q-label">ОТГОВОРИ</span><span id="question"></span></div>
     <div class="verdict hidden" id="verdict"><span class="v-big" id="vBig"></span><span class="v-small" id="vSmall"></span></div>
   </div>
   <div class="controls" id="controls"></div>
@@ -181,140 +181,142 @@ button{font:inherit;color:inherit;cursor:pointer}
    ========================================================= */
 const QUESTIONS = {
   mild: [
-    "Who in this room would you call first if you got stuck somewhere embarrassing?",
-    "Who here has the most cringe-worthy flirting style?",
-    "Which friend here would you trust to pick your next date?",
-    "Who in this group is most likely to fall for someone in one night?",
-    "Who here do you think has the most embarrassing search history?",
-    "Which friend has the worst taste in partners?",
-    "Who in this room would you swap wardrobes with for a week?",
-    "Who here gives the best compliments?",
-    "Who in the group is the worst at keeping a crush secret?",
-    "Which person here would last the longest on a dating show?",
-    "Who here would you never let near your unlocked phone?",
-    "Who in this room has the most attractive laugh?",
-    "Which friend here is secretly the biggest romantic?",
-    "Who here is most likely to send a flirty text to the wrong person?",
-    "Who in the group dresses best for a date?",
-    "Who here would you pick as your wingperson for a night out?",
-    "Who in this room has embarrassed you the most in public?",
-    "Which friend here has the cheesiest pickup lines?",
-    "Who here is most likely to cry at a romantic movie?",
-    "Who in the group would you pick to plan your dream date?",
-    "Who here takes the longest to reply to your texts?",
-    "Which friend here would you never set up with your sibling?",
-    "Who in this room has the best smile?",
-    "Who here flirts without even realizing it?",
-    "Who in the group has the most embarrassing old photos?",
-    "Who here would be the most awkward on a blind date?",
-    "Which friend here is most likely to stalk an ex online?",
-    "Who in this room would you go to for dating advice, and who would you never ask?",
-    "Who here has the most chaotic love life?",
-    "Who in the group is most likely to get married first?",
-    "Who here would you want to be stuck in an elevator with?",
-    "Which friend here is the biggest drama magnet?",
-    "Who in this room has the most irresistible voice?",
-    "Who here gets jealous the easiest?",
-    "Who in the group is the best dancer, and who should never dance?",
-    "Which friend here would you trust with your deepest secret?",
-    "Who in this room would be the funniest person to date?",
-    "Who here is most likely to slide into a celebrity's DMs?",
-    "Who in the group would you bring as your fake date to a wedding?",
-    "Who here would be the worst at hiding that they like someone?"
+    "Кого от стаята ще потърсиш първо, ако закъсаш някъде по много излагащ начин?",
+    "Кой тук флиртува по най-кринджовия начин?",
+    "На кого от тук ще повериш избора на следващата ти среща?",
+    "Кой от компанията най-лесно се влюбва за една вечер?",
+    "Кой тук според теб има най-срамната история на търсенията?",
+    "Кой приятел има най-лошия вкус за партньори?",
+    "С кого от стаята ще си смениш гардероба за една седмица?",
+    "Кой тук прави най-хубавите комплименти?",
+    "Кой от компанията най-зле пази в тайна, че харесва някого?",
+    "Кой тук ще издържи най-дълго в риалити за запознанства?",
+    "На кого тук никога няма да оставиш отключения си телефон?",
+    "Кой в стаята има най-привлекателния смях?",
+    "Кой приятел тук тайно е най-големият романтик?",
+    "Кой тук най-вероятно ще прати флиртуващо съобщение на грешния човек?",
+    "Кой от компанията се облича най-добре за среща?",
+    "Кого от тук ще вземеш за „крило“ за една вечер навън?",
+    "Кой в стаята те е излагал най-много пред хора?",
+    "Кой приятел тук има най-изтърканите реплики за сваляне?",
+    "Кой тук най-вероятно ще се разплаче на романтичен филм?",
+    "На кого от компанията ще дадеш да ти организира мечтаната среща?",
+    "Кой тук ти отговаря най-бавно на съобщенията?",
+    "Кой приятел тук никога няма да запознаеш с брат си или сестра си?",
+    "Кой в стаята има най-хубавата усмивка?",
+    "Кой тук флиртува, без изобщо да го усеща?",
+    "Кой от компанията има най-излагащите стари снимки?",
+    "Кой тук ще е най-неловък на среща на сляпо?",
+    "Кой приятел тук най-вероятно следи бившия си в социалните мрежи?",
+    "Кого от стаята ще питаш за съвет за любов и кого никога?",
+    "Кой тук има най-хаотичния любовен живот?",
+    "Кой от компанията най-вероятно ще се ожени първи?",
+    "С кого от тук искаш да заседнеш в асансьор?",
+    "Кой приятел тук привлича драмата като магнит?",
+    "Кой в стаята има най-неустоимия глас?",
+    "Кой тук ревнува най-лесно?",
+    "Кой от компанията танцува най-добре и кой никога не трябва да танцува?",
+    "На кой приятел тук ще довериш най-дълбоката си тайна?",
+    "С кого от стаята ще е най-забавно да излизаш?",
+    "Кой тук най-вероятно ще пише в личните на някоя знаменитост?",
+    "Кого от компанията ще заведеш като фалшив партньор на сватба?",
+    "Кой тук най-трудно ще скрие, че харесва някого?"
   ],
   hot: [
-    "Who in this room would you date if you were both single?",
-    "Have you ever had a crush on someone here? Who?",
-    "Which friend's ex did you secretly find attractive?",
-    "Who here do you think has a secret crush on someone in this room?",
-    "Which couple we know do you think won't last?",
-    "Who here has the best-looking ex?",
-    "Have you ever been jealous of someone in this room's relationship?",
-    "Who in this group would you never date, no matter what?",
-    "Which friend here do you think makes the best first impression on a date?",
-    "Who here would you trust the least around your partner?",
-    "Which person we know has the worst taste in exes?",
-    "Have you ever found a friend's partner attractive? Which friend?",
-    "Who here would you happily go on a blind date with?",
-    "Who in this room do you think is the biggest heartbreaker?",
-    "Which friend we know would you set up with someone here, and why?",
-    "Who here do you think still has feelings for an ex?",
-    "Who in this group would you want to kiss at midnight on New Year's?",
-    "Who here would make the best partner?",
-    "Which person we all know has the most toxic dating habits?",
-    "Who in this room have you thought about dating, even for a second?",
-    "Whose relationship here do you secretly envy?",
-    "Who here is most likely to get back together with an ex?",
-    "Who here would you bring as a fake partner to a family dinner?",
-    "Which friend's dating life do you gossip about the most?",
-    "Who in this group gives off the strongest 'single and ready' energy?",
-    "Who here do you think has the most secrets about their love life?",
-    "If you had to go on a date with someone in this room tonight, who would it be?",
-    "Who here have you been jealous of because of who they were dating?",
-    "Which person we know would you most want to swipe right on?",
-    "Who in this room would you trust to write your dating profile?",
-    "Who here do you think has the biggest crush on you?",
-    "Which friend here turns into the biggest flirt when they have a crush?",
-    "Who in this group would you never want to read your texts with an ex?",
-    "Who here is most likely to end up dating someone in this room?",
-    "Which two people here would make the cutest couple?",
-    "Who in this room has the most attractive partner or ex?",
-    "Who here do you think is the best at hiding a crush?",
-    "Who in this group would you run to after a breakup?",
-    "Which friend's ex do you still secretly talk to?",
-    "Who here would you most want to go on a double date with?"
+    "С кого от стаята ще излезеш на среща, ако и двамата сте свободни?",
+    "Случвало ли се е да харесваш някого от тук? Кого?",
+    "Чий бивш или бивша от компанията тайно ти харесва?",
+    "Кой тук според теб тайно харесва някого в тази стая?",
+    "Коя двойка, която познаваме, според теб няма да изкара дълго?",
+    "Кой тук има най-готиния бивш или бивша?",
+    "Случвало ли се е да завиждаш на връзката на някого от стаята?",
+    "С кого от компанията никога няма да излезеш, каквото и да стане?",
+    "Кой приятел тук прави най-силно първо впечатление на среща?",
+    "На кого тук имаш най-малко доверие около партньора си?",
+    "Кой наш познат има най-лошия вкус за бивши?",
+    "Случвало ли се е партньорът на приятел да ти е привлекателен? На кой приятел?",
+    "С кого от тук с радост ще отидеш на среща на сляпо?",
+    "Кой в стаята според теб е най-големият разбивач на сърца?",
+    "Кой наш общ познат ще събереш с някого от тук и защо?",
+    "Кой тук според теб още има чувства към бивш?",
+    "Кого от компанията искаш да целунеш в полунощ на Нова година?",
+    "Кой тук ще е най-добрият партньор?",
+    "Кой наш общ познат има най-токсичните навици във връзките?",
+    "За кого от стаята ти е минавало през ума да излезете, макар и за секунда?",
+    "На чия връзка тук тайно завиждаш?",
+    "Кой тук най-вероятно ще се върне при бивш?",
+    "Кого от тук ще заведеш като фалшиво гадже на семейна вечеря?",
+    "За чий любовен живот клюкарстваш най-много?",
+    "Кой от компанията най-явно излъчва, че е свободен и търси?",
+    "Кой тук според теб крие най-много тайни за любовния си живот?",
+    "Ако тази вечер трябва да излезеш на среща с някого от стаята, кой ще е?",
+    "На кого тук ти е ставало криво заради това с кого излиза?",
+    "На кой наш познат веднага ще дадеш „харесвам“ в приложение за запознанства?",
+    "На кого от стаята ще повериш да ти напише профила за запознанства?",
+    "Кой тук според теб те харесва най-много?",
+    "Кой приятел тук става най-голям флиртаджия, когато харесва някого?",
+    "Кой от компанията никога не трябва да види съобщенията ти с бивш?",
+    "Кой тук най-вероятно ще излезе с някого от тази стая?",
+    "Кои двама от тук биха били най-сладката двойка?",
+    "Кой в стаята има най-привлекателния партньор или бивш?",
+    "Кой тук според теб най-добре крие, че харесва някого?",
+    "При кого от компанията ще отидеш първо след раздяла?",
+    "С чий бивш или бивша от приятелите още си пишеш тайно?",
+    "С кого от тук най-много искаш да излезете на двойна среща?"
   ],
   extra: [
-    "Who here do you think is the best kisser?",
-    "Who in this room has the sexiest voice?",
-    "If you had to share a hotel room with someone here, who would you pick?",
-    "Has anyone here ever shown up in one of your steamy dreams? Who?",
-    "Who in this group do you think is the wildest behind closed doors?",
-    "Who here would you most like to slow dance with?",
-    "Who in this room gives off the most mysterious, seductive energy?",
-    "Who here do you think has the steamiest secrets?",
-    "Which friend would you trust to plan a seductive date for you?",
-    "Who here would you want to be stranded on a desert island with?",
-    "Who in this room has the most attractive eyes?",
-    "Who here do you think has sent the boldest texts?",
-    "Who in the group is the biggest tease?",
-    "If you had to kiss someone here at midnight, who would it be?",
-    "Who here do you think has the most unexpected turn-on?",
-    "Who in this room would look hottest all dressed up for a fancy date?",
-    "Who here do you think is the most romantic in private?",
-    "Who in the group would you most want a spicy text from?",
-    "Who here do you think has had the most flings?",
-    "Who in this room has the best flirting body language?",
-    "Who here could seduce someone without saying a word?",
-    "Who in this group has the most flirtatious stare?",
-    "Who here do you think has the wildest dating story they've never told?",
-    "Who in the room would you pick as your co-star in a steamy movie?",
-    "Who here would be the most fun on a romantic weekend away?",
-    "Who in this group do you think is secretly the most adventurous?",
-    "Who here would you most want to go on a midnight swim with?",
-    "Who in this room has the most kissable lips?",
-    "Who here do you think has the best 'morning after' story?",
-    "Who in the group would make the hottest firefighter?",
-    "Who here has the most seductive walk?",
-    "Who in this room would you let pick your outfit for a hot date?",
-    "Who here would you most want to whisper something spicy to?",
-    "Who in the group has the best moves on the dance floor, and beyond?",
-    "Who here do you think is the most confident in the bedroom?",
-    "Who in this room would you choose for a candlelit dinner tonight?",
-    "Who here do you think has the most daring romantic bucket list?",
-    "Who in the group has the most attractive style?",
-    "Who here would you most want to see in a steamy photoshoot?",
-    "Who in this room do you think has the most secret admirers?"
+    "Кой тук според теб се целува най-добре?",
+    "Кой в стаята има най-секси гласа?",
+    "Ако трябва да делиш хотелска стая с някого от тук, кого ще избереш?",
+    "Някой от тук появявал ли се е в твой горещ сън? Кой?",
+    "Кой от компанията според теб е най-див зад затворени врати?",
+    "С кого от тук най-много искаш бавен танц?",
+    "Кой в стаята излъчва най-загадъчна и съблазнителна енергия?",
+    "Кой тук според теб пази най-горещите тайни?",
+    "На кой приятел ще повериш да ти организира съблазнителна среща?",
+    "С кого от тук искаш да останеш на необитаем остров?",
+    "Кой в стаята има най-привлекателните очи?",
+    "Кой тук според теб е пращал най-дръзките съобщения?",
+    "Кой от компанията най-обича да дразни и да подгрява?",
+    "Ако трябва да целунеш някого от тук в полунощ, кой ще е?",
+    "Кой тук според теб се пали на най-неочакваното нещо?",
+    "Кой в стаята ще изглежда най-секси, издокаран за луксозна среща?",
+    "Кой тук според теб е най-романтичен насаме?",
+    "От кого от компанията най-много искаш да получиш пикантно съобщение?",
+    "Кой тук според теб е имал най-много авантюри?",
+    "Кой в стаята има най-добрия език на тялото, когато флиртува?",
+    "Кой тук може да съблазни някого, без да каже и дума?",
+    "Кой от компанията има най-флиртуващия поглед?",
+    "Кой тук според теб крие най-лудата история от среща, която никога не е разказвал?",
+    "Кого от стаята ще избереш за партньор в гореща сцена във филм?",
+    "С кого от тук ще е най-забавно на романтичен уикенд?",
+    "Кой от компанията според теб тайно е най-авантюристичен?",
+    "С кого от тук най-много искаш да поплуваш в полунощ?",
+    "Кой в стаята има най-сочните устни за целувки?",
+    "Кой тук според теб има най-добрата история за „сутринта след това“?",
+    "Кой от компанията ще е най-секси пожарникар?",
+    "Кой тук има най-съблазнителната походка?",
+    "На кого от стаята ще дадеш да ти избере тоалета за гореща среща?",
+    "На кого от тук най-много искаш да прошепнеш нещо пикантно?",
+    "Кой от компанията има най-добрите движения на дансинга и не само там?",
+    "Кой тук според теб е най-уверен в спалнята?",
+    "Кого от стаята ще избереш за вечеря на свещи тази вечер?",
+    "Кой тук според теб има най-смелия романтичен списък с желания?",
+    "Кой от компанията има най-привлекателния стил?",
+    "Кого от тук най-много искаш да видиш в гореща фотосесия?",
+    "Кой в стаята според теб има най-много тайни обожатели?"
   ]
 };
 
 const LEVELS = {
-  mild:  { label: "Mild",      chili: "🌶️" },
-  hot:   { label: "Hot",       chili: "🌶️🌶️" },
-  extra: { label: "Extra Hot", chili: "🌶️🌶️🌶️" }
+  mild:  { label: "Леко",       chili: "🌶️" },
+  hot:   { label: "Люто",       chili: "🌶️🌶️" },
+  extra: { label: "Много люто", chili: "🌶️🌶️🌶️" }
 };
 
 /* ---------- State ---------- */
+const SAFE_CHANCE = 0.3; // chance the call is right
+const side = r => (r === "H" ? "ЕЗИ" : "ТУРА");
 let level = "mild";
 let answered = 0;
 let rot = 0;
@@ -349,9 +351,9 @@ function nextQuestion() {
 }
 
 /* ---------- Coin flip ---------- */
-function flip(done) {
+function flip(done, forced) {
   busy = true;
-  const result = Math.random() < 0.5 ? "H" : "T";
+  const result = forced || (Math.random() < 0.5 ? "H" : "T");
   rot = rot - (rot % 360) + 1800 + (result === "H" ? 0 : 180);
   coin.style.transform = "rotateX(" + rot + "deg)";
   coinArea.classList.remove("tossing");
@@ -406,57 +408,60 @@ function showCall() {
   stage.classList.remove("compact");
   card.classList.add("hidden");
   verdict.classList.add("hidden");
-  setText("Call it!", "Heads or tails? Guess wrong and you answer.");
+  setText("Познай!", "Ези или тура? Сбъркаш ли, отговаряш.");
   const wrap = document.createElement("div");
   wrap.className = "call";
   wrap.append(
-    button("<b>H</b>HEADS", "", () => makeCall("H")),
-    button("<b>T</b>TAILS", "red", () => makeCall("T"))
+    button("<b>Е</b>ЕЗИ", "", () => makeCall("H")),
+    button("<b>Т</b>ТУРА", "red", () => makeCall("T"))
   );
   setControls(wrap);
 }
 
 function makeCall(guess) {
-  setText("Flipping…", "You called " + (guess === "H" ? "HEADS" : "TAILS"));
+  setText("Монетата лети…", "Избра " + side(guess));
   setControls();
-  flip(result => {
-    if (result === guess) showSafe(result);
-    else showQuestion(result);
-  });
+  // SAFE_CHANCE of guessing right (0.3 = 30% safe, 70% answer)
+  const safe = Math.random() < SAFE_CHANCE;
+  const result = safe ? guess : (guess === "H" ? "T" : "H");
+  flip(r => {
+    if (r === guess) showSafe(r);
+    else showQuestion(r);
+  }, result);
 }
 
 function showSafe(result) {
-  setText("Safe! 😮‍💨", "It landed on " + (result === "H" ? "HEADS" : "TAILS") + ". You're off the hook.");
+  setText("Отърва се! 😮‍💨", "Падна се " + side(result) + ". Този път се размина.");
   confetti();
-  setControls(button("Next player", "", showCall));
+  setControls(button("Следващ играч", "", showCall));
 }
 
 function showQuestion(result) {
   stage.classList.add("compact");
-  setText("", "It landed on " + (result === "H" ? "HEADS" : "TAILS") + ". Wrong call!");
+  setText("", "Падна се " + side(result) + ". Не позна!");
   questionEl.textContent = nextQuestion();
   card.classList.remove("hidden");
   const hint = document.createElement("p");
   hint.className = "hint";
-  hint.textContent = "Heads = 🔒 keep it secret · Tails = 📢 spill it";
-  setControls(button("Flip for the secret", "", secretFlip), hint);
+  hint.textContent = "Ези = 🔒 остава тайна · Тура = 📢 казваш на всички";
+  setControls(button("Хвърли за тайната", "", secretFlip), hint);
 }
 
 function secretFlip() {
-  setText("", "Flipping for the secret…");
+  setText("", "Хвърляме за тайната…");
   setControls();
   flip(result => {
     subEl.classList.add("hidden");
     if (result === "H") {
       verdict.className = "verdict secret";
-      vBig.textContent = "🔒 Keep it secret";
-      vSmall.textContent = "Whisper your answer to one person of your choice.";
+      vBig.textContent = "🔒 Остава тайна";
+      vSmall.textContent = "Прошепни отговора на един човек по твой избор.";
     } else {
       verdict.className = "verdict spill";
-      vBig.textContent = "📢 Spill it";
-      vSmall.textContent = "Answer out loud to everyone.";
+      vBig.textContent = "📢 Изплюй камъчето";
+      vSmall.textContent = "Отговори на глас пред всички.";
     }
-    setControls(button("Next player", "", () => {
+    setControls(button("Следващ играч", "", () => {
       answered++;
       $("counter").textContent = answered;
       showCall();
